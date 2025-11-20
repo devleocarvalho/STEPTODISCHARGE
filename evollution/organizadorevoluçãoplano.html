@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StepToDischarge - Análise de Evolução</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&family=Montserrat:wght@400;700&family=Roboto+Mono:wght@400&display=swap" rel="stylesheet">
+  
+    <style>
+        :root {
+            --primary-color: #2c3e50; /* Azul escuro */
+            --secondary-color: #3498db; /* Azul vibrante */
+            --accent-color: #e74c3c; /* Vermelho para destaque/perigo */
+            --light-color: #ecf0f1; /* Cinza claro */
+            --dark-color: #2c3e50;
+            --success-color: #27ae60; /* Verde */
+            --warning-color: #f39c12; /* Laranja */
+            --danger-color: #e74c3c; /* Vermelho */
+            --info-color: #1abc9c; /* Turquesa */
+            --border-radius: 8px;
+            --box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --text-color: #333;
+            --subtle-text-color: #7f8c8d;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f2f5;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        #root {
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Montserrat', sans-serif;
+            color: var(--primary-color);
+            margin-top: 0;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--secondary-color);
+            margin-bottom: 20px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            margin-top: -20px;
+            margin-bottom: 30px;
+            color: var(--subtle-text-color);
+        }
+
+        h2 {
+            font-size: 1.8em;
+            border-bottom: 2px solid var(--light-color);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        h3 {
+            font-size: 1.4em;
+            color: var(--dark-color);
+            margin-bottom: 15px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            box-sizing: border-box;
+            font-size: 1em;
+            color: var(--text-color);
+            background-color: #fcfcfc;
+            min-height: 200px;
+            resize: vertical;
+            font-family: 'Roboto Mono', monospace;
+        }
+
+        button {
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 700;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        button:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+        
+        .loading-spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-left-color: #fff;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            vertical-align: middle;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            color: var(--danger-color);
+            background-color: #fde8e8;
+            border: 1px solid var(--danger-color);
+            padding: 15px;
+            border-radius: var(--border-radius);
+            margin-top: 15px;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .input-section {
+            grid-column: 1 / -1;
+        }
+
+        .section-card {
+            background-color: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .info-card {
+            background-color: var(--light-color);
+            padding: 15px;
+            border-radius: var(--border-radius);
+        }
+
+        .info-card h4 {
+            margin-top: 0;
+            font-size: 1.1em;
+            color: var(--primary-color);
+        }
+        
+        .info-card p {
+            margin: 5px 0;
+            font-size: 0.95em;
+        }
+        
+        .info-card .label {
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+        
+        .structured-text-view {
+            white-space: pre-wrap;
+            font-family: 'Roboto Mono', monospace;
+            font-size: 0.9em;
+            line-height: 1.7;
+            background-color: #fdfdfd;
+            padding: 15px;
+            border: 1px solid #eee;
+            border-radius: var(--border-radius);
+        }
+        
+        .structured-text-view h4 {
+            margin-top: 0;
+            color: var(--secondary-color);
+        }
+        
+        .structured-text-view abbr {
+            text-decoration: underline dotted;
+            cursor: help;
+        }
+        
+        .cost-analysis-card {
+            padding-top: 15px;
+        }
+        
+        .cost-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .cost-total {
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 2px solid var(--primary-color);
+            font-size: 1.2em;
+        }
+        
+        .cost-projections {
+            margin-top: 20px;
+        }
+        
+        .projection-item {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.1em;
+            margin-bottom: 8px;
+        }
+        
+        .projection-item .days { color: var(--primary-color); }
+        .projection-item .cost { font-weight: 700; color: var(--secondary-color); }
+
+        @media (max-width: 992px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const ACRONYMS = {
+            'HAS': 'Hipertensão Arterial Sistêmica',
+            'DM': 'Diabetes Mellitus',
+            'DPOC': 'Doença Pulmonar Obstrutiva Crônica',
+            'AVC': 'Acidente Vascular Cerebral',
+            'AVCI': 'Acidente Vascular Cerebral Isquêmico',
+            'AVCH': 'Acidente Vascular Cerebral Hemorrágico',
+            'IAM': 'Infarto Agudo do Miocárdio',
+            'ICC': 'Insuficiência Cardíaca Congestiva',
+            'DRC': 'Doença Renal Crônica',
+            'HD': 'Hemodiálise',
+            'UTI': 'Unidade de Terapia Intensiva',
+            'TOT': 'Tubo Orotraqueal',
+            'TQT': 'Traqueostomia',
+            'CVC': 'Cateter Venoso Central',
+            'CDL': 'Cateter Duplo Lúmen',
+            'SVD': 'Sonda Vesical de Demora',
+            'SNE': 'Sonda Nasoenteral',
+            'PAM': 'Pressão Arterial Média',
+            'FC': 'Frequência Cardíaca',
+            'FR': 'Frequência Respiratória',
+            'SpO2': 'Saturação Periférica de Oxigênio',
+            'GCS': 'Escala de Coma de Glasgow',
+            'HSA': 'Hemorragia Subaracnóidea',
+            'DVA': 'Droga Vasoativa',
+            'PCR': 'Proteína C Reativa',
+            'HGT': 'Hemoglicoteste',
+            'MSD': 'Membro Superior Direito',
+            'MSE': 'Membro Superior Esquerdo',
+            'MID': 'Membro Inferior Direito',
+            'MIE': 'Membro Inferior Esquerdo',
+            'CER': 'Central Estadual de Regulação',
+            'HGRS': 'Hospital Geral Roberto Santos',
+            'VJID': 'Veia Jugular Interna Direita',
+            'AFE': 'Artéria Femoral Esquerda',
+            'CH': 'Concentrado de Hemácias',
+        };
+
+        const COST_DATA = {
+            'DIARIA_UTI': 2000,
+            'ANTIBIOTICO_COMUM': 150,
+            'ANTIBIOTICO_ESPECIAL': 600, // Meropenem, Linezolida, Vancomicina
+            'HEMODIALISE_SESSAO': 800,
+            'TRANSFUSAO_CH': 450,
+            'CVC_DIA': 50,
+            'CDL_DIA': 60,
+            'TOT_DIA': 120,
+            'PAMI_DIA': 40,
+            'EQUIPE_DIA': 1000,
+            'EXAMES_DIA': 250,
+        };
+
+        // --- Componentes ---
+
+        const ExpandableText = ({ text }) => {
+            if (!text) return null;
+            const createMarkup = () => {
+                const replacedText = text.replace(/\b([A-Z]{2,})\b/g, (match) => {
+                    if (ACRONYMS[match]) {
+                        return `<abbr title="${ACRONYMS[match]}">${match}</abbr>`;
+                    }
+                    return match;
+                });
+                return { __html: replacedText };
+            };
+            return <div dangerouslySetInnerHTML={createMarkup()} />;
+        };
+
+        const PatientDashboard = ({ data }) => {
+            if (!data || Object.keys(data).length === 0) return null;
+            
+            const { identification, problems, antibiotics, cultures, transfusions, devices } = data;
+
+            return (
+                <div className="section-card">
+                    <h2>📊 Dashboard do Paciente</h2>
+                    <div className="dashboard-grid">
+                        {identification && (
+                            <div className="info-card">
+                                <h4>Identificação</h4>
+                                <p><span className="label">Nome:</span> {identification.nome || 'N/A'}</p>
+                                <p><span className="label">Idade:</span> {identification.idade || 'N/A'}</p>
+                                <p><span className="label">Registro:</span> {identification.registro || 'N/A'}</p>
+                                <p><span className="label">Admissão UTI:</span> {identification.admissaoUTI || 'N/A'}</p>
+                            </div>
+                        )}
+                        {problems && (
+                            <div className="info-card">
+                                <h4>Lista de Problemas</h4>
+                                <ExpandableText text={problems} />
+                            </div>
+                        )}
+                        {antibiotics && (
+                            <div className="info-card">
+                                <h4>Antibióticos</h4>
+                                <ExpandableText text={antibiotics} />
+                            </div>
+                        )}
+                        {cultures && (
+                            <div className="info-card">
+                                <h4>Culturas</h4>
+                                <ExpandableText text={cultures} />
+                            </div>
+                        )}
+                        {transfusions && (
+                            <div className="info-card">
+                                <h4>Transfusões</h4>
+                                <ExpandableText text={transfusions} />
+                            </div>
+                        )}
+                        {devices && (
+                            <div className="info-card">
+                                <h4>Dispositivos</h4>
+                                <ExpandableText text={devices} />
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        const FinancialAnalysis = ({ analysis }) => {
+            if (!analysis) return null;
+
+            return (
+                <div className="section-card">
+                    <h2>💰 Análise Financeira</h2>
+                    <div className="cost-analysis-card">
+                        <div className="cost-item cost-total">
+                            <span>Custo Total Acumulado (Estimado):</span>
+                            <span>R$ {analysis.totalCost.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                        </div>
+                        
+                        <h3 style={{marginTop: '30px'}}>Detalhamento de Custos</h3>
+                        {Object.entries(analysis.costBreakdown).map(([key, value]) => (
+                            value > 0 && (
+                                <div className="cost-item" key={key}>
+                                    <span>{key.replace(/_/g, ' ')}:</span>
+                                    <span>R$ {value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                                </div>
+                            )
+                        ))}
+
+                        <div className="cost-projections">
+                            <h3 style={{marginTop: '30px'}}>📈 Projeção de Custo Total</h3>
+                             <div className="projection-item">
+                                <span className="days">Em 7 dias:</span>
+                                <span className="cost">R$ {analysis.projections.d7.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                            </div>
+                            <div className="projection-item">
+                                <span className="days">Em 14 dias:</span>
+                                <span className="cost">R$ {analysis.projections.d14.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                            </div>
+                             <div className="projection-item">
+                                <span className="days">Em 30 dias:</span>
+                                <span className="cost">R$ {analysis.projections.d30.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                            </div>
+                        </div>
+                        <p style={{marginTop: '20px', textAlign: 'center'}}><small><i>*Valores são estimativas para fins de demonstração.</i></small></p>
+                    </div>
+                </div>
+            );
+        };
+        
+        const StructuredTextViewer = ({ data }) => {
+            if (!data || !data.summary) return null;
+            return (
+                <div className="section-card">
+                    <h2>📄 Resumo da História Clínica</h2>
+                    <div className="structured-text-view">
+                        <ExpandableText text={data.summary} />
+                    </div>
+                </div>
+            );
+        };
+
+
+        // --- Lógica Principal do Aplicativo ---
+        function App() {
+            const [evolutionText, setEvolutionText] = React.useState('');
+            const [structuredData, setStructuredData] = React.useState(null);
+            const [financialAnalysis, setFinancialAnalysis] = React.useState(null);
+            const [loading, setLoading] = React.useState(false);
+            const [error, setError] = React.useState('');
+
+            const extractSection = (text, startKeyword, endKeywords) => {
+                const regex = new RegExp(`(?:${startKeyword})\s*([\s\S]*?)(?=${endKeywords.join('|')}|$`, 'i');
+                const match = text.match(regex);
+                return match ? match[1].trim() : null;
+            };
+
+            const parseEvolutionText = (text) => {
+                const endKeywords = [
+                    'LISTA DE PROBLEMAS', 'ANTIBIÓTICO', 'CULTURAS', 
+                    'TRANSFUSÕES', 'DISPOSITIVOS', 'EVOLUÇÃO'
+                ];
+
+                const identification = {
+                    nome: text.match(/(?:Nome|Paciente):\s*(.*)/i)?.[1].trim(),
+                    idade: text.match(/Idade:\s*(.*)/i)?.[1].trim(),
+                    leito: text.match(/Leito:\s*(.*)/i)?.[1].trim(),
+                    registro: text.match(/Registro:\s*(.*)/i)?.[1].trim(),
+                    admissaoHGRS: text.match(/Admissão no HGRS:\s*(.*)/i)?.[1].trim(),
+                    admissaoUTI: text.match(/Admissão na UTI:\s*(.*)/i)?.[1].trim(),
+                };
+
+                const summary = extractSection(text, 'RESUMO DA HISTÓRIA CLÍNICA', endKeywords);
+                const problems = extractSection(text, 'LISTA DE PROBLEMAS', endKeywords.filter(k => k !== 'LISTA DE PROBLEMAS'));
+                const antibiotics = extractSection(text, 'ANTIBIÓTICO', endKeywords.filter(k => k !== 'ANTIBIÓTICO'));
+                const cultures = extractSection(text, 'CULTURAS', endKeywords.filter(k => k !== 'CULTURAS'));
+                const transfusions = extractSection(text, 'TRANSFUSÕES', endKeywords.filter(k => k !== 'TRANSFUSÕES'));
+                const devices = extractSection(text, 'DISPOSITIVOS', endKeywords.filter(k => k !== 'DISPOSITIVOS'));
+                
+                return { identification, summary, problems, antibiotics, cultures, transfusions, devices };
+            };
+            
+            const calculateCosts = (data, text) => {
+                if (!data || !data.identification || !data.identification.admissaoUTI) return null;
+
+                const admissionDateStr = data.identification.admissaoUTI.split(' ')[0];
+                const [day, month, year] = admissionDateStr.split('/');
+                const admissionDate = new Date(`${year}-${month}-${day}`);
+                const today = new Date();
+                const daysInUti = Math.ceil((today - admissionDate) / (1000 * 60 * 60 * 24)) || 1;
+
+                let costBreakdown = {
+                    DIARIA_UTI: COST_DATA.DIARIA_UTI * daysInUti,
+                    EQUIPE_DIA: COST_DATA.EQUIPE_DIA * daysInUti,
+                    EXAMES_DIA: COST_DATA.EXAMES_DIA * daysInUti,
+                };
+
+                // Antibiotics
+                const specialAntibiotics = ['Meropenem', 'Vancomicina', 'Linezolida', 'Tazocin'];
+                let antibioticCost = 0;
+                if (data.antibiotics) {
+                    const lines = data.antibiotics.split('\n');
+                    lines.forEach(line => {
+                        const isSpecial = specialAntibiotics.some(ab => line.includes(ab));
+                        const daysMatch = line.match(/(\d{2}\/\d{2}(?:\/\d{2,4})?)\s*-\s*(\d{2}\/\d{2}(?:\/\d{2,4})?|em uso)/);
+                        if (daysMatch) {
+                            let duration = 1;
+                            if (daysMatch[2] !== 'em uso') {
+                                const [d1, m1] = daysMatch[1].split('/');
+                                const [d2, m2] = daysMatch[2].split('/');
+                                const date1 = new Date(2025, m1-1, d1);
+                                const date2 = new Date(2025, m2-1, d2);
+                                duration = Math.ceil((date2 - date1) / (1000 * 60 * 60 * 24)) + 1;
+                            } else {
+                                const [d1, m1] = daysMatch[1].split('/');
+                                const date1 = new Date(2025, m1-1, d1);
+                                duration = Math.ceil((today - date1) / (1000 * 60 * 60 * 24)) + 1;
+                            }
+                            antibioticCost += (isSpecial ? COST_DATA.ANTIBIOTICO_ESPECIAL : COST_DATA.ANTIBIOTICO_COMUM) * duration;
+                        }
+                    });
+                }
+                costBreakdown['ANTIBIOTICOS'] = antibioticCost;
+
+                // Procedures
+                const hdCount = (data.problems?.match(/HD em/g) || []).length;
+                costBreakdown['HEMODIALISE'] = hdCount * COST_DATA.HEMODIALISE_SESSAO;
+                
+                const transfusionCount = (data.transfusions?.match(/CH de hemácia/g) || []).length;
+                costBreakdown['TRANSFUSOES'] = transfusionCount * COST_DATA.TRANSFUSAO_CH;
+
+                // Devices
+                let deviceCost = 0;
+                if (data.devices) {
+                    const deviceLines = data.devices.split('\n');
+                    deviceLines.forEach(line => {
+                        const daysMatch = line.match(/(\d{2}\/\d{2}(?:\/\d{2,4})?)\s*-\s*(\d{2}\/\d{2}(?:\/\d{2,4})?|em uso)/);
+                        if (daysMatch) {
+                            let duration = 1;
+                             if (daysMatch[2] !== 'em uso') {
+                                const [d1, m1] = daysMatch[1].split('/');
+                                const [d2, m2] = daysMatch[2].split('/');
+                                const date1 = new Date(2025, m1-1, d1);
+                                const date2 = new Date(2025, m2-1, d2);
+                                duration = Math.ceil((date2 - date1) / (1000 * 60 * 60 * 24)) + 1;
+                            } else {
+                                const [d1, m1] = daysMatch[1].split('/');
+                                const date1 = new Date(2025, m1-1, d1);
+                                duration = Math.ceil((today - date1) / (1000 * 60 * 60 * 24)) + 1;
+                            }
+                            if (line.includes('CDL')) deviceCost += COST_DATA.CDL_DIA * duration;
+                            if (line.includes('CVC')) deviceCost += COST_DATA.CVC_DIA * duration;
+                            if (line.includes('PAMi')) deviceCost += COST_DATA.PAMI_DIA * duration;
+                            if (line.includes('TOT')) deviceCost += COST_DATA.TOT_DIA * duration;
+                        }
+                    });
+                }
+                costBreakdown['DISPOSITIVOS'] = deviceCost;
+                
+                const totalCost = Object.values(costBreakdown).reduce((sum, val) => sum + val, 0);
+                const dailyCost = totalCost / daysInUti;
+
+                const projections = {
+                    d7: totalCost + (dailyCost * 7),
+                    d14: totalCost + (dailyCost * 14),
+                    d30: totalCost + (dailyCost * 30),
+                };
+
+                return { totalCost, costBreakdown, projections };
+            };
+
+            const handleAnalyze = () => {
+                setLoading(true);
+                setError('');
+                setStructuredData(null);
+                setFinancialAnalysis(null);
+
+                setTimeout(() => {
+                    try {
+                        if (evolutionText.trim() === '') throw new Error("Por favor, cole o texto da evolução para análise.");
+                        
+                        const parsedData = parseEvolutionText(evolutionText);
+                        
+                        if (!parsedData.identification || !parsedData.identification.nome) {
+                            throw new Error("Não foi possível identificar o nome do paciente. Verifique o formato do texto.");
+                        }
+                        
+                        setStructuredData(parsedData);
+                        
+                        const costAnalysis = calculateCosts(parsedData, evolutionText);
+                        setFinancialAnalysis(costAnalysis);
+
+                    } catch (err) {
+                        setError(err.message);
+                    } finally {
+                        setLoading(false);
+                    }
+                }, 500);
+            };
+
+            return (
+                <div className="container">
+                    <header>
+                        <h1>StepToDischarge</h1>
+                        <p className="subtitle">Sua ferramenta inteligente para análise de evoluções clínicas e custos hospitalares.</p>
+                    </header>
+                    
+                    <div className="section-card input-section">
+                        <h2>Analisador de Evolução</h2>
+                        <textarea 
+                            placeholder="Cole aqui o texto completo da evolução médica..."
+                            value={evolutionText} 
+                            onChange={(e) => setEvolutionText(e.target.value)}
+                        ></textarea>
+                        <button onClick={handleAnalyze} disabled={loading}>
+                            {loading && <div className="loading-spinner"></div>}
+                            {loading ? 'Analisando...' : 'Analisar Evolução'}
+                        </button>
+                        {error && <p className="error-message">{error}</p>}
+                    </div>
+                    
+                    {structuredData && (
+                        <div className="main-layout">
+                            <div>
+                                <StructuredTextViewer data={structuredData} />
+                                <PatientDashboard data={structuredData} />
+                            </div>
+                            <div>
+                                <FinancialAnalysis analysis={financialAnalysis} />
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

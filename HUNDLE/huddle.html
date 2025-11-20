@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="./style.css" />
+    <title>Safety Huddle - UTI</title>
+    
+</head>
+<style>
+/* Reset e Estilos Base */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Arial', sans-serif;
+    background-color: #f8f9fa;
+    color: #000000;
+    line-height: 1.6;
+    padding: 20px;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    background-color: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+h1, h2, h3, h4, h5, h6 {
+    color: #000000;
+    margin-bottom: 1rem;
+}
+
+h1 {
+    text-align: center;
+    font-size: 2rem;
+}
+
+.form-group {
+    margin-bottom: 1rem;
+}
+
+label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: bold;
+}
+
+input, 
+select, 
+textarea {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+button, 
+.btn {
+    background-color: #1cb900b0;
+    color: rgb(0, 0, 0);
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: background-color 0.3s;
+    display: inline-block;
+    text-align: center;
+    margin: 0.25rem;
+}
+
+button:hover, 
+.btn:hover {
+    background-color: #b30000;
+}
+
+
+.radio-group {
+    display: flex;
+    gap: 0.5rem;
+    margin: 0.5rem 0;
+}
+
+.radio-group label {
+    position: relative;
+    background-color:#007bff;
+    color: #000000;
+    border: 2px solid #000000;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.radio-group input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
+}
+
+.radio-group input[type="radio"]:checked + span {
+    background-color: #15ff00;
+    color:#ffffff;
+}
+.radio-group input[type="radio"]:checked + span::after {
+    content: "✔"; 
+    font-size: 20px;
+    color: rgb(0, 0, 0); 
+    position: absolute;
+    top: 5px;
+    right: 5px; 
+}
+
+
+.radio-group span {
+    display: inline-block;
+    padding: 5px 10px;     
+}
+
+.radio-group label:hover {
+    background-color: #44ff00cf;
+}
+
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 0.75rem;
+    text-align: left;
+}
+
+th {
+    background-color: #007bff;
+    color: white;
+}
+
+tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+.leito-selection label {
+    display: inline-block;
+    margin: 0.25rem;
+    background: hsl(190, 100%, 50%);
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.leito-selection input[type="checkbox"] {
+    display: none;
+}
+
+.leito-selection input[type="checkbox"]:checked + span {
+    background-color: #dc3545; /* Vermelho mais suave */
+    color: white;
+    cursor: pointer; /* Cursor padrão para cliques */
+}
+
+
+@media (max-width: 768px) {
+    .container {
+        padding: 1rem;
+    }
+    
+    .radio-group {
+        flex-direction: column;
+    }
+}
+
+@media print {
+    body {
+        background-color: white;
+        padding: 0;
+    }
+    
+    .container {
+        box-shadow: none;
+        padding: 0;
+    }
+    
+    button, .no-print {
+        display: none;
+    }
+}
+
+</style>
+<body>
+    <div class="container">
+        <h1>Safety Huddle - Unidade de Terapia Intensiva</h1>
+        <form id="huddleForm"></form>
+        <button type="button" onclick="generateReport()">Gerar Relatório</button> 
+        <button type="button" onclick="resetForm()">Limpar Formulário</button>
+
+        <div id="report-section" style="display:none;">
+            <h3 id="report-datetime"></h3>
+            <h2>Relatório</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Questão</th>
+                        <th>Resposta</th>
+                        <th>Leitos</th>
+                        <th>Observações</th>
+                    </tr>
+                </thead>
+                <tbody id="report-table-body"></tbody>
+            </table>
+            <br>
+            <button onclick="downloadDoc()">Baixar Relatório (.doc)</button>
+            <button onclick="sendEmail()">Enviar por Email</button>
+            <button onclick="sendWhatsApp()">Enviar por WhatsApp</button>
+            <button onclick="copyReport()">Copiar Relatório</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                id: "q1",
+                text: "1. Quantos pacientes temos na unidade?",
+                type: "number"
+            },
+            {
+                id: "q2",
+                text: "2. Quantos homônimos?",
+                type: "yesNoCountObs"
+            },
+            {
+                id: "q3",
+                text: "3. Intercorrências nas últimas 24 horas?",
+                type: "yesNoCountLeitoObs"
+            },
+            {
+                id: "q4",
+                text: "4. Admissão nas últimas 24 horas?",
+                type: "yesNoCountLeitoObs"
+            },
+            {
+                id: "q5",
+                text: "5. Exames pendentes?",
+                type: "yesNoCountLeitoObs"
+            },
+            {
+                id: "q6",
+                text: "6. Previsão de alta?",
+                type: "yesNoCountLeitoObs"
+            },
+            {
+                id: "q7",
+                text: "7. Paciente watcher?",
+                type: "yesNoCountLeitoObs"
+            },
+            {
+                id: "q8",
+                text: "8. Paciente protocolo ME?",
+                type: "yesNoCountLeitoObs"
+            },
+            {
+                id: "q9",
+                text: "9. Queixa de familiares ou discordância de tratamento?",
+                type: "yesNoCountLeitoObs"
+            },
+            {
+                id: "q10",
+                text: "10. Falta de insumos e medicamentos?",
+                type: "yesNoCountLeitoObs"
+            },
+            {
+                id: "q11",
+                text: "11. Falta na equipe?",
+                type: "yesNoCountLeitoObs"
+            },
+            {
+                id: "q12",
+                text: "12. Rouparia adequada?",
+                type: "yesNoCountLeitoObs"
+            },
+            {
+                id: "q13",
+                text: "13. Equipamentos Irregulares?",
+                type: "yesNoCountLeitoObs"
+            }
+        ];
+
+        const leitos = Array.from({length: 10}, (_, i) => `Leito ${i + 1}`);
+
+        function createForm() {
+            const form = document.getElementById("huddleForm");
+            questions.forEach(q => {
+                const div = document.createElement("div");
+                div.className = "question";
+                div.id = q.id;
+
+                const label = document.createElement("label");
+                label.innerText = q.text;
+                div.appendChild(label);
+
+                const optionsDiv = document.createElement("div");
+                optionsDiv.className = "options";
+
+                if (q.type === "number") {
+                    const input = document.createElement("input");
+                    input.type = "number";
+                    input.min = "0";
+                    input.max = "10";
+                    input.name = q.id;
+                    optionsDiv.appendChild(input);
+                }
+
+                if (q.type === "yesNoCountObs" || q.type === "yesNoCountLeitoObs") {
+                    const radios = document.createElement("div");
+                    radios.className = "radio-group";
+
+                    ["Sim", "Não"].forEach(val => {
+                        const label = document.createElement("label");
+                        const radio = document.createElement("input");
+                        radio.type = "radio";
+                        radio.name = `${q.id}-radio`;
+                        radio.value = val;
+                        radio.onclick = () => toggleExtraFields(q.id, val);
+                        const span = document.createElement("span");
+                        span.innerText = ` ${val}`;
+                        label.appendChild(radio);
+                        label.appendChild(span);
+                        radios.appendChild(label);
+                    });
+
+                    optionsDiv.appendChild(radios);
+                    const extra = document.createElement("div");
+                    extra.className = "extra-fields";
+                    extra.style.display = "none";
+
+                    // Cria o campo "Quantos?"
+                    const countInput = document.createElement('input');
+                    countInput.type = 'number';
+                    countInput.placeholder = 'Quantos?';
+                    countInput.className = 'count';
+                    extra.appendChild(countInput);
+
+                    // Cria a seleção de leitos
+                    const leitoSelectionDiv = document.createElement('div');
+                    leitoSelectionDiv.className = 'leito-selection';
+                    leitoSelectionDiv.innerHTML = leitos.map(l => `<label><input type="checkbox" name="${q.id}-leito" value="${l}" onchange="updateObsFromLeitos('${q.id}')"><span>${l}</span></label>`).join('');
+                    extra.appendChild(leitoSelectionDiv);
+
+                    // Cria o campo de observações
+                    extra.innerHTML += `<textarea placeholder="Observações" class="obs"></textarea>`;
+
+                    optionsDiv.appendChild(extra);
+                }
+
+                div.appendChild(optionsDiv);
+                form.appendChild(div);
+            });
+        }
+
+        function toggleExtraFields(id, val) {
+            const question = document.getElementById(id);
+            const extra = question.querySelector(".extra-fields");
+            if (val === "Sim") {
+                extra.style.display = "block";
+            } else {
+                extra.style.display = "none";
+            }
+        }
+
+        function updateObsFromLeitos(id) {
+            const question = document.getElementById(id);
+            const checkboxes = question.querySelectorAll('input[type="checkbox"]:checked');
+            const obsBox = question.querySelector(".obs");
+            const leitosSelecionados = Array.from(checkboxes).map(cb => cb.value);
+            
+            // Remove a parte "L: ..." antiga, se houver, para evitar duplicação
+            let obsAtual = obsBox.value.replace(/L: Leito \d+(, Leito \d+)*\s*/, '');
+            
+            // Adiciona os leitos selecionados no início, mantendo observações manuais
+            obsBox.value = `L: ${leitosSelecionados.join(", ")} ${obsAtual}`.trim();
+        }
+
+        function generateReport() {
+            const tbody = document.getElementById("report-table-body");
+            tbody.innerHTML = "";
+            questions.forEach(q => {
+                const row = document.createElement("tr");
+                const qEl = document.getElementById(q.id);
+                let resposta = "";
+                let leitos = "";
+                let obs = "";
+
+                if (q.type === "number") {
+                    resposta = qEl.querySelector("input").value || "-";
+                } else {
+                    const selected = qEl.querySelector('input[type="radio"]:checked');
+                    if (selected) resposta = selected.value;
+                    if (resposta === "Sim") {
+                        const count = qEl.querySelector(".count")?.value || "0";
+                        resposta += ` (${count})`;
+                        leitos = Array.from(qEl.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value).join(", ");
+                        obs = qEl.querySelector(".obs")?.value || "-";
+                    }
+                }
+
+                row.innerHTML = `<td>${q.text}</td><td>${resposta}</td><td>${leitos}</td><td>${obs}</td>`;
+                tbody.appendChild(row);
+            });
+
+            // Adiciona data e hora ao relatório
+            const now = new Date();
+            const datetimeString = `Relatório gerado em: ${now.toLocaleDateString('pt-BR')} às ${now.toLocaleTimeString('pt-BR')}`;
+            document.getElementById("report-datetime").innerText = datetimeString;
+
+            document.getElementById("report-section").style.display = "block";
+        }
+
+        function downloadDoc() {
+            const header = "<html><head><meta charset='utf-8'><title>Relatório</title></head><body>";
+            const footer = "</body></html>";
+            // Clona a seção do relatório para não modificar a original
+            const reportClone = document.getElementById("report-section").cloneNode(true);
+            // Remove os botões da cópia que será baixada
+            reportClone.querySelectorAll("button").forEach(btn => btn.remove());
+            const content = reportClone.innerHTML;
+            const blob = new Blob([header + content + footer], { type: "application/msword" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = "Relatorio_Safety_Huddle.doc";
+            link.target = "_blank";
+            link.click();
+        }
+
+        function getReportAsText() {
+            let reportText = "Relatório Safety Huddle - Unidade de Terapia Intensiva\n\n";
+            questions.forEach(q => {
+                const qEl = document.getElementById(q.id);
+                let resposta = "";
+                let leitos = "";
+                let obs = "";
+                let line = `${q.text}\n`;
+
+                if (q.type === "number") {
+                    resposta = qEl.querySelector("input").value || "-";
+                    line += `  Resposta: ${resposta}\n`;
+                } else {
+                    const selected = qEl.querySelector('input[type="radio"]:checked');
+                    if (selected) {
+                        resposta = selected.value;
+                        line += `  Resposta: ${resposta}\n`;
+                        if (resposta === "Sim") {
+                            const count = qEl.querySelector(".count")?.value || "0";
+                            leitos = Array.from(qEl.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value).join(", ");
+                            obs = qEl.querySelector(".obs")?.value || "-";
+                            if (count !== "0") line += `  Quantidade: ${count}\n`;
+                            if (leitos) line += `  Leitos: ${leitos}\n`;
+                            if (obs && obs.trim() !== `L: ${leitos}`) line += `  Observações: ${obs}\n`;
+                        }
+                    } else {
+                        line += `  Resposta: Não respondido\n`;
+                    }
+                }
+                reportText += line + "\n";
+            });
+            return reportText;
+        }
+
+        function copyReport() {
+            const reportText = getReportAsText();
+            navigator.clipboard.writeText(reportText).then(() => {
+                alert("Relatório copiado para a área de transferência!");
+            }).catch(err => {
+                console.error('Erro ao copiar relatório: ', err);
+                alert("Erro ao copiar relatório.");
+            });
+        }
+
+        function sendWhatsApp() {
+            const reportText = getReportAsText();
+            const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(reportText)}`;
+            window.open(whatsappUrl, '_blank');
+        }
+
+        function sendEmail() {
+            const reportText = getReportAsText();
+            const mailtoUrl = `mailto:?subject=Relatório Safety Huddle&body=${encodeURIComponent(reportText)}`;
+            window.location.href = mailtoUrl;
+        }
+
+        function resetForm() {
+            document.getElementById("huddleForm").reset();
+            document.getElementById("report-section").style.display = "none";
+        }
+
+        createForm();
+    </script>
+</body>
+</html>

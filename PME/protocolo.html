@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Protocolo de Morte Encefálica - Hospital</title>
+    <style>
+        /* CSS Básico para o Layout */
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f4f4f9; }
+        .container { max-width: 800px; margin: auto; background-color: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h1 { color: #2e8b57; text-align: center; }
+        .etapa { border: 1px solid #ccc; padding: 15px; margin-bottom: 20px; border-radius: 5px; }
+        .etapa h2 { background-color: #e6ffe6; padding: 10px; margin: -15px -15px 15px -15px; border-radius: 5px 5px 0 0; color: #2e8b57; }
+        label { display: block; margin-top: 10px; font-weight: bold; }
+        input[type="text"], input[type="number"], select, input[type="date"], input[type="datetime-local"] { width: 100%; padding: 8px; margin-top: 5px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+        .nav-buttons { margin-top: 20px; }
+        .nav-buttons button { padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; margin-right: 10px; margin-top: 10px;}
+        .nav-buttons .btn-action { background-color: #4CAF50; color: white; }
+        .nav-buttons .btn-action:hover { background-color: #45a049; }
+        .nav-buttons .btn-back { background-color: #f0ad4e; color: white; }
+        .nav-buttons .btn-back:hover { background-color: #ec971f; }
+        .nav-buttons .btn-next { background-color: #5bc0de; color: white; }
+        .nav-buttons .btn-next:hover { background-color: #31b0d5; }
+        .nav-buttons .btn-report-pdf { background-color: #d9534f; color: white; } /* Novo estilo para PDF */
+
+        .timer-display { font-size: 1.5em; font-weight: bold; color: #d9534f; margin: 10px 0; text-align: center; }
+        .reflexo-item { margin-bottom: 5px; }
+        #log { border: 1px solid #ddd; padding: 10px; margin-top: 20px; background-color: #fffacd; white-space: pre-wrap; font-size: 0.9em; }
+        .required-alert { color: red; font-weight: bold; margin-bottom: 15px; }
+        .hga-status { font-size: 0.9em; margin-top: 5px; padding: 5px; border: 1px dashed #ccc; }
+        .hga-group { margin-bottom: 15px; border: 1px solid #eee; padding: 10px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Protocolo de Diagnóstico de Morte Encefálica (ME)</h1>
+    <p class="required-alert">⚠️ Siga as etapas na ordem. Consultar Resolução CFM 2173/2017.</p>
+
+    <div id="protocolo-form">
+
+        <div class="etapa" id="etapa-1">
+            <h2>1. Dados do Paciente e Coma</h2>
+            <label for="p_hospital">HOSPITAL:</label>
+            <input type="text" id="p_hospital" placeholder="[Nome do Hospital]" required>
+            
+            <label for="p_nome">NOME:</label>
+            <input type="text" id="p_nome" placeholder="[Nome completo do Paciente]" required>
+            
+            <label for="p_mae">MÃE:</label>
+            <input type="text" id="p_mae" placeholder="[Nome completo da Mãe]">
+            
+            <label for="p_pai">PAI:</label>
+            <input type="text" id="p_pai" placeholder="[Nome completo do Pai]">
+            
+            <label for="p_data_nascimento">DATA DE NASCIMENTO:</label>
+            <input type="date" id="p_data_nascimento" required>
+
+            <label for="p_anos">IDADE: ANOS</label>
+            <input type="number" id="p_anos" value="0" min="0" required>
+            
+            <label for="p_meses">IDADE: MESES</label>
+            <input type="number" id="p_meses" value="0" min="0">
+            
+            <label for="p_dias">IDADE: DIAS</label>
+            <input type="number" id="p_dias" value="0" min="0">
+
+            <label for="p_sexo">SEXO:</label>
+            <select id="p_sexo">
+                <option value="M">M</option>
+                <option value="F">F</option>
+            </select>
+
+            <label for="p_raca">RAÇA:</label>
+            <select id="p_raca">
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="N">N</option>
+            </select>
+            
+            <label for="p_registro_hospitalar">Registro Hospitalar:</label>
+            <input type="text" id="p_registro_hospitalar" placeholder="[Número do Registro/Prontuário]">
+
+            <label for="p_causa">A. 1. - Causa do Coma:</label>
+            <input type="text" id="p_causa" placeholder="[Descrever a patologia ou lesão cerebral]" required>
+
+            <label for="p_inicio_obs">Data/Hora Início da Observação Hospitalar:</label>
+            <input type="datetime-local" id="p_inicio_obs" required>
+
+            <label for="p_hipoxia">Causa Primária Encefalopatia Hipóxico-Isquêmica?</label>
+            <select id="p_hipoxia">
+                <option value="false">Não (Observação mínima: 6h)</option>
+                <option value="true">Sim (Observação mínima: 24h)</option>
+            </select>
+            
+            <div class="nav-buttons">
+                <button onclick="salvarDadosIniciais()" class="btn-action">Salvar Dados</button>
+                <button onclick="avancarEtapa(1)" id="btn-avancar-1" disabled class="btn-next">Seguir (Pré-Requisitos)</button>
+            </div>
+        </div>
+
+        <div class="etapa" id="etapa-2" style="display:none;">
+            <h2>2. Pré-Requisitos para Abertura de Protocolo</h2>
+            
+            <label for="p_temp">Temperatura Corporal (°C):</label>
+            <input type="number" id="p_temp" value="36.0" step="0.1" min="35.0" required>
+
+            <label for="p_pas">PAS (mmHg):</label>
+            <input type="number" id="p_pas" value="120" required>
+            
+            <label for="p_pam">PAM (mmHg):</label>
+            <input type="number" id="p_pam" value="70" required>
+
+            <label for="p_sat">Saturação O2 (%):</label>
+            <input type="number" id="p_sat" value="95" min="94" required>
+
+            <h3 style="margin-top: 20px;">A. 2. - Causas do coma que devem ser excluídas:</h3>
+            <label><input type="radio" name="hipotermia_excluida" value="true" checked> Hipotermia: (S) SIM () NÃO (Corrigida/Excluída)</label>
+            <label><input type="radio" name="drogas_excluidas" value="true" checked> Uso de drogas depressoras do SNC: () SIM (N) NÃO (Metabolizada/Excluída)</label>
+
+            <div class="nav-buttons">
+                <button onclick="voltarEtapa(2)" class="btn-back">Voltar (Dados Paciente)</button>
+                <button onclick="validarPreRequisitos()" class="btn-action">Validar Condições Ideais</button>
+                <button onclick="avancarEtapa(2)" id="btn-avancar-2" disabled class="btn-next">Seguir (1º Exame Clínico)</button>
+            </div>
+        </div>
+
+        <div class="etapa" id="etapa-3" style="display:none;">
+            <h2>3. 1º Exame Clínico</h2>
+            <label for="medico1_nome">NOME DO MÉDICO:</label>
+            <input type="text" id="medico1_nome" placeholder="[Nome completo do 1º Médico]" required>
+            <label for="medico1_crm">CRM:</label>
+            <input type="text" id="medico1_crm" placeholder="[Número do CRM e Estado do 1º Médico]" required>
+            <label for="medico1_esp">Especialidade:</label>
+            <input type="text" id="medico1_esp" placeholder="Especialidade (para referência interna)" required>
+
+            <p>B. EXAME NEUROLÓGICO - 1º Exame (Marcar 'SIM' se o achado for compatível com ME)</p>
+            <div class="reflexo-item">
+                <label><input type="checkbox" id="r1_aperceptivo"> Coma aperceptivo (SIM/NÃO)</label>
+                <label><input type="checkbox" id="r1_pupilar"> Pupilas fixas e arreativas (SIM/NÃO)</label>
+                <label><input type="checkbox" id="r1_corneo"> Ausência córneo-palpebral (SIM/NÃO)</label>
+                <label><input type="checkbox" id="r1_oculocefalico"> Ausência de reflexos oculocefálicos (SIM/NÃO)</label>
+                <label><input type="checkbox" id="r1_calorico"> Ausência de respostas às provas calóricas (SIM/NÃO)</label>
+                <label><input type="checkbox" id="r1_tosse"> Ausência de Reflexos de tosse (SIM/NÃO)</label>
+            </div>
+            
+            <div class="nav-buttons">
+                <button onclick="voltarEtapa(3)" class="btn-back">Voltar (Pré-Requisitos)</button>
+                <button onclick="registrarExameClinico(1)" class="btn-action">Registrar 1º Exame</button>
+                <button onclick="avancarEtapa(3)" id="btn-avancar-3" disabled class="btn-next">Seguir (Teste de Apneia)</button>
+            </div>
+        </div>
+
+        <div class="etapa" id="etapa-4" style="display:none;">
+            <h2>4. Teste de Apneia (8 a 10 minutos)</h2>
+
+            <div class="hga-group">
+                <h3>PROVA DE APNEIA - Pré Teste</h3>
+                <label for="hga_pre_foto">Capturar Foto do HGA Pré-Teste (Câmera):</label>
+                <input type="file" id="hga_pre_foto" accept="image/*" capture="camera" onchange="simularLeituraIA('pre')">
+                <div id="status_hga_pre" class="hga-status">Aguardando foto/leitura...</div>
+                
+                <label for="po2_pre">PO2 Pré-Teste (mmHg):</label>
+                <input type="number" id="po2_pre" placeholder="Valor lido pela IA" required disabled>
+                
+                <label for="pco2_pre">PCO2 Pré-Teste (mmHg):</label>
+                <input type="number" id="pco2_pre" placeholder="Valor lido pela IA" required disabled>
+            </div>
+
+            <div class="nav-buttons">
+                <button onclick="voltarEtapa(4)" class="btn-back">Voltar (1º Exame Clínico)</button>
+                <button onclick="iniciarTesteApneia()" id="btn-iniciar-apneia" disabled class="btn-action">Iniciar Contagem e Desconexão</button>
+            </div>
+            
+            <div class="timer-display" id="apneia-timer">00:00</div>
+            
+            <div class="nav-buttons">
+                <button onclick="pararTesteApneia('interrompido')" id="btn-interromper-apneia" disabled class="btn-action" style="background-color: #f0ad4e;">Interromper Teste (Instabilidade)</button>
+                <button onclick="pararTesteApneia('completo')" id="btn-finalizar-apneia" disabled class="btn-action">Finalizar Teste (Tempo Esgotado)</button>
+            </div>
+
+            <div class="hga-group">
+                <h3>PROVA DE APNEIA - Pós Teste</h3>
+                <label for="hga_pos_foto">Capturar Foto do HGA Pós-Teste (Câmera):</label>
+                <input type="file" id="hga_pos_foto" accept="image/*" capture="camera" onchange="simularLeituraIA('pos')" disabled>
+                <div id="status_hga_pos" class="hga-status">Aguardando coleta...</div>
+
+                <label for="po2_pos">PO2 Pós-Teste (mmHg):</label>
+                <input type="number" id="po2_pos" placeholder="Valor lido pela IA" required disabled>
+                
+                <label for="pco2_pos">PCO2 Pós-Teste (mmHg):</label>
+                <input type="number" id="pco2_pos" placeholder="Valor lido pela IA. Critério de ME: > 55 mmHg" required disabled>
+            </div>
+
+            <button onclick="validarTesteApneia()" id="btn-validar-apneia" disabled class="btn-next">Validar Resultado da Apneia</button>
+        </div>
+
+        <div class="etapa" id="etapa-5" style="display:none;">
+            <h2>5. 2º Exame Clínico (Intervalo Mínimo: <span id="intervalo-tempo"></span>)</h2>
+            <div class="timer-display" id="intervalo-restante">Aguardando...</div>
+            <p>Após o intervalo, outro médico capacitado deve realizar o exame:</p>
+
+            <label for="medico2_nome">NOME DO MÉDICO:</label>
+            <input type="text" id="medico2_nome" placeholder="[Nome completo do 2º Médico]" required>
+            <label for="medico2_crm">CRM:</label>
+            <input type="text" id="medico2_crm" placeholder="[Número do CRM e Estado do 2º Médico]" required>
+            <label for="medico2_esp">Especialidade:</label>
+            <input type="text" id="medico2_esp" placeholder="Especialidade (para referência interna)" required>
+
+            <p>B. EXAME NEUROLÓGICO - 2º Exame (Marcar 'SIM' se o achado for compatível com ME)</p>
+            <div class="reflexo-item">
+                <label><input type="checkbox" id="r2_aperceptivo"> Coma aperceptivo (SIM/NÃO)</label>
+                <label><input type="checkbox" id="r2_pupilar"> Pupilas fixas e arreativas (SIM/NÃO)</label>
+                <label><input type="checkbox" id="r2_corneo"> Ausência córneo-palpebral (SIM/NÃO)</label>
+                <label><input type="checkbox" id="r2_oculocefalico"> Ausência de reflexos oculocefálicos (SIM/NÃO)</label>
+                <label><input type="checkbox" id="r2_calorico"> Ausência de respostas às provas calóricas (SIM/NÃO)</label>
+                <label><input type="checkbox" id="r2_tosse"> Ausência de Reflexos de tosse (SIM/NÃO)</label>
+            </div>
+
+            <div class="nav-buttons">
+                <button onclick="voltarEtapa(5)" class="btn-back">Voltar (Teste de Apneia)</button>
+                <button onclick="registrarExameClinico(2)" id="btn-registrar-exame-2" disabled class="btn-action">Registrar 2º Exame Clínico</button>
+                <button onclick="avancarEtapa(5)" id="btn-avancar-5" disabled class="btn-next">Seguir (Exame Complementar)</button>
+            </div>
+        </div>
+
+        <div class="etapa" id="etapa-6" style="display:none;">
+            <h2>6. Exame Complementar</h2>
+            <label for="e_tipo">D. EXAME COMPLEMENTAR - Indicar:</label>
+            <select id="e_tipo" required>
+                <option value="">-- Selecione --</option>
+                <option value="angiografia">1. Angiografia Cerebral</option>
+                <option value="cintilografia">2. Cintilografia Radioisotópica</option>
+                <option value="doppler">3. Doppler Transcraniano</option>
+                <option value="monit_pic">4. Monitorização de Pressão Intracraniana</option>
+                <option value="tc_xenonio">5. Tomografia Computadorizada com Xenônio</option>
+                <option value="spect">6. Tomografia por Emissão de Fóton Único</option>
+                <option value="eeg">7. EEG</option>
+                <option value="pet">8. Tomografia por Emissão de Pósitrons</option>
+                <option value="extracao_o2">9. Extração Cerebral de Oxigênio</option>
+                <option value="outros">10. Outros (Citar)</option>
+            </select>
+            
+            <label for="e_outros">10. Outros (Citar):</label>
+            <input type="text" id="e_outros" placeholder="[Descrever outro exame complementar]">
+
+            <label for="e_resultado">Resultado:</label>
+            <select id="e_resultado" required>
+                <option value="true">Confirma Ausência de Atividade Encefálica</option>
+                <option value="false">Não Confirma (Repetir ou Novo Exame)</option>
+            </select>
+
+            <div class="nav-buttons">
+                <button onclick="voltarEtapa(6)" class="btn-back">Voltar (2º Exame Clínico)</button>
+                <button onclick="finalizarProtocolo()" class="btn-next">Finalizar Protocolo de ME</button>
+            </div>
+        </div>
+
+        <div class="etapa" id="etapa-7" style="display:none;">
+            <h2>7. Conclusão e Relatório Final</h2>
+            <div id="status-final" class="timer-display" style="color: green;"></div>
+            
+            <button onclick="gerarRelatorioAntigo()" class="btn-action">Emitir Relatório Resumido (Modelo Antigo)</button>
+            <button onclick="gerarRelatorioTermo()" class="btn-report-pdf">Emitir Termo de Declaração de ME (Modelo CFM)</button>
+            
+            <button onclick="window.print()" class="btn-action">Imprimir/Salvar PDF do Relatório</button>
+            <pre id="relatorio-output" style="border: 1px solid black; padding: 15px; margin-top: 15px;"></pre>
+        </div>
+
+    </div>
+
+    <h3>Registro de Mensagens do Protocolo:</h3>
+    <div id="log">Aguardando início...</div>
+</div>
+
+<script src="protocolo_me.js"></script>
+
+</body>
+</html>

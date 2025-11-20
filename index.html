@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>STEP TO DISCHARGE</title>
+    <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+    <div class="container">
+        <h1>STEP TO DISCHARGE</h1>
+        <p>Selecione o modelo de checklist:</p>
+        <select id="modelSelect"> 
+            <option value="0">NONE</option>
+            <option value="1">HEMODYNAMIC</option>
+            <option value="2">FASTHUGBID</option>
+            <option value="3">PAV</option>
+            <option value="4">HUDDLE</option>
+            <option value="5">EVOLLUTION</option> 
+            <option value="6">ESCALAAFASIA</option>
+            <option value="7">ESCALAFISHERMOD</option>
+            <option value="8">ESCALAHH</option>
+            <option value="9">ESCALANIHSS</option>
+            <option value="10">PROTOCOLOME</option> 
+        </select>
+    </div>
+    <footer>&copy; @devleocarvalho – Todos os direitos reservados</footer>
+
+    <script>
+      
+        const senha = prompt("Digite a senha para acessar:");
+        const senhaVerificada = sessionStorage.getItem('senhaVerificada');
+       
+        if (!senhaVerificada) {
+            if (senha === "leo") {
+                sessionStorage.setItem('senhaVerificada', 'true');
+            
+            } else {
+                alert("Senha incorreta!");
+                document.body.innerHTML = "<h1>Acesso negado</h1>";
+            }
+        }
+           
+        document.getElementById('modelSelect').addEventListener('change', function() {
+            const selectedModel = this.value;
+            const urls = {
+                0: '#',
+                1: 'HEMODYNAMIC/SH.html',
+                2: 'FASTHUGBID/FASTHUGBID.html',
+                3: 'PAV/PAV.html',
+                4: 'Huddle/huddle.html',
+                5: 'evollution/organizadorevoluçãoplano.html',
+                6: 'afasia/index.html', 
+                7: 'fishermodificado/index.html',
+                8: 'hh/index.html',
+                9: 'EscoreNIHSS/index.html',
+                10: 'PME/protocolo.html',
+            };
+            if (urls[selectedModel] && urls[selectedModel] !== '#') {
+                window.location.href = urls[selectedModel];
+            }
+        });
+    </script>
+</body>
+</html>
